@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Card Risk Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a2c;
+      --panel-2: #172339;
+      --text: #edf4ff;
+      --muted: #a3b6d6;
+      --primary: #5cc8ff;
+      --secondary: #7ef0c8;
+      --warning: #ffbe55;
+      --danger: #ff6b7f;
+      --purple: #b28dff;
+      --card-border: rgba(255,255,255,0.08);
+      --shadow: 0 20px 45px rgba(0,0,0,0.38);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #0b1020 0%, #141d30 100%);
+      color: var(--text);
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    h1 { margin: 0; font-size: 2.15rem; letter-spacing: 0.03em; }
+    .header-tag {
+      background: rgba(92,200,255,0.14);
+      color: var(--primary);
+      border: 1px solid rgba(92,200,255,0.35);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(190px, 1fr));
+      gap: 18px;
+      margin: 24px 0 30px;
+    }
+    .kpi {
+      background: rgba(18, 26, 44, 0.9);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 20px 20px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 12px;
+    }
+    .kpi-value {
+      font-size: clamp(1.7rem, 2vw + 0.6rem, 2.5rem);
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.1;
+    }
+    .kpi-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(320px, 1fr));
+      gap: 22px;
+    }
+    .panel {
+      background: rgba(18, 26, 44, 0.92);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px 18px 12px;
+      box-shadow: var(--shadow);
+    }
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+    }
+    .panel canvas {
+      width: 100% !important;
+      height: 290px !important;
+      display: block;
+    }
+    .insights {
+      margin-top: 28px;
+      background: rgba(18, 26, 44, 0.92);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px 20px 20px;
+      box-shadow: var(--shadow);
+    }
+    .insights h3 {
+      margin: 0 0 16px;
+      font-size: 1.2rem;
+    }
+    ul {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+    .footer-note {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: right;
+    }
+    @media (max-width: 980px) {
+      .kpis, .grid { grid-template-columns: 1fr; }
+      .header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Credit Card Portfolio Risk Dashboard</h1>
+      </div>
+      <div class="header-tag">Portfolio Analysis</div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Total Accounts</div>
+        <p class="kpi-value">30,000</p>
+        <div class="kpi-sub">Active customer records analyzed</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Default Rate</div>
+        <p class="kpi-value">22.12%</p>
+        <div class="kpi-sub">6,636 accounts flagged</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Avg Credit Limit</div>
+        <p class="kpi-value">Rs. 167,484</p>
+        <div class="kpi-sub">Portfolio total: Rs. 5,024,529,680</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Avg Monthly Bill</div>
+        <p class="kpi-value">Rs. 44,977</p>
+        <div class="kpi-sub">Utilization: 37.30%</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2>Default Rate by Gender</h2>
+        <canvas id="genderChart"></canvas>
+      </div>
+      <div class="panel">
+        <h2>Default Rate by Age Group</h2>
+        <canvas id="ageChart"></canvas>
+      </div>
+      <div class="panel">
+        <h2>Delinquency Status (PAY_0)</h2>
+        <canvas id="delinquencyChart"></canvas>
+      </div>
+      <div class="panel">
+        <h2>Monthly Bill vs Payment Trend</h2>
+        <canvas id="trendChart"></canvas>
+      </div>
+    </div>
+
+    <div class="insights">
+      <h3>Key Insights</h3>
+      <ul>
+        <li>Overall default rate is 22.12% across 30,000 accounts, with 6,636 customers flagged as delinquent.</li><li>Male customers show a higher default rate (24.17%) than female customers (20.78%).</li><li>The 18-25 and 55-65 age bands are the most risk-prone groups, each exceeding 26% default probability, suggesting concentrated risk in both younger and older segments.</li><li>Average credit utilization sits at 37.3% of the approved limit, while defaulted accounts exceed ~269% utilization, highlighting heavy reliance on revolving credit.</li><li>Monthly payment coverage remains weak at only ~39% of bills paid, meaning customers are paying less than half of the monthly bill balances on average.</li>
+      </ul>
+    </div>
+
+    <div class="footer-note">Generated from the credit card dataset on 20 Aug 2026</div>
+  </div>
+
+  <script>
+    const sexData = [{"label": "Male", "default_rate_pct": 24.17}, {"label": "Female", "default_rate_pct": 20.78}];
+    const ageData = [{"age_group": "[18, 25)", "default_rate_pct": 27.19, "count": 2685}, {"age_group": "[25, 35)", "default_rate_pct": 20.3, "count": 13011}, {"age_group": "[35, 45)", "default_rate_pct": 21.86, "count": 9018}, {"age_group": "[45, 55)", "default_rate_pct": 23.93, "count": 4233}, {"age_group": "[55, 65)", "default_rate_pct": 26.83, "count": 943}, {"age_group": "[65, 100)", "default_rate_pct": 25.45, "count": 110}];
+    const delinquencyData = [{"label": "Paid in full / no issue", "value": 2759}, {"label": "One month early", "value": 5686}, {"label": "Current cycle", "value": 14737}, {"label": "1 month late", "value": 3688}, {"label": "2 months late", "value": 2667}, {"label": "3 months late", "value": 322}, {"label": "4 months late", "value": 76}, {"label": "5 months late", "value": 26}, {"label": "6 months late", "value": 11}, {"label": "7 months late", "value": 9}, {"label": "8+ months late", "value": 19}];
+    const billTrend = {"1": 51223.33, "2": 49179.08, "3": 47013.15, "4": 43262.95, "5": 40311.4, "6": 38871.76};
+    const paymentTrend = {"1": 5663.58, "2": 5921.16, "3": 5225.68, "4": 4826.08, "5": 4799.39, "6": 5215.5};
+    const chartColors = ['#5CC8FF', '#7EF0C8', '#FFBE55', '#FF6B7F', '#B28DFF', '#5DD8C1'];
+
+    new Chart(document.getElementById('genderChart'), {
+      type: 'bar',
+      data: {
+        labels: sexData.map(d => d.label),
+        datasets: [{
+          label: 'Default Rate %',
+          data: sexData.map(d => d.default_rate_pct),
+          backgroundColor: ['#5CC8FF', '#FF6B7F'],
+          borderRadius: 8,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: false, ticks: { callback: value => value + '%' } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('ageChart'), {
+      type: 'line',
+      data: {
+        labels: ageData.map(d => d.age_group),
+        datasets: [{
+          label: 'Default Rate %',
+          data: ageData.map(d => d.default_rate_pct),
+          borderColor: '#7EF0C8',
+          backgroundColor: 'rgba(126, 240, 200, 0.15)',
+          fill: true,
+          tension: 0.35,
+          pointRadius: 5,
+          pointBackgroundColor: '#7EF0C8'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: false, ticks: { callback: value => value + '%' } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('delinquencyChart'), {
+      type: 'doughnut',
+      data: {
+        labels: delinquencyData.map(d => d.label),
+        datasets: [{
+          data: delinquencyData.map(d => d.value),
+          backgroundColor: chartColors,
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '58%',
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+
+    new Chart(document.getElementById('trendChart'), {
+      type: 'bar',
+      data: {
+        labels: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'],
+        datasets: [{
+          label: 'Average Bill',
+          data: Object.values(billTrend),
+          backgroundColor: '#5CC8FF',
+          borderRadius: 8
+        }, {
+          label: 'Average Payment',
+          data: Object.values(paymentTrend),
+          backgroundColor: '#FFBE55',
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { ticks: { callback: value => '?' + Number(value).toLocaleString() } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
